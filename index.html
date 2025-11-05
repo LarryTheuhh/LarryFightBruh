@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>...</title>
+<style>
+  html,body {
+    height:100%;
+    margin:0;
+    background:#000;
+    overflow:hidden;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+
+  /* Overlay: ortada tıklanacak görsel */
+  #overlay {
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#000;
+    cursor:pointer;
+    z-index:9999;
+  }
+  #overlay img {
+    width:40%;
+    max-width:360px;
+    height:auto;
+    image-rendering:pixelated;
+    -webkit-user-drag:none;
+    user-drag:none;
+    user-select:none;
+    pointer-events:none; /* img üzerine tıklanmasın, container tıklansın */
+  }
+
+  /* Video tam ekran, başta gizli */
+  video {
+    position:fixed;
+    inset:0;
+    width:100vw;
+    height:100vh;
+    object-fit:cover;
+    background:#000;
+    display:none;
+    pointer-events:none;
+  }
+</style>
+</head>
+<body oncontextmenu="return false;">
+
+  <!-- Başlatma görseli -->
+  <div id="overlay" title="Başlatmak için tıkla" aria-hidden="false">
+    <img src="indir.jpg" alt="Başlat">
+  </div>
+
+  <!-- Oynatılacak video -->
+  <video id="vid" src="CharaVid.mp4" playsinline preload="auto" webkit-playsinline
+         controlslist="nodownload noplaybackrate" disablepictureinpicture></video>
+
+<script>
+(function(){
+  const overlay = document.getElementById('overlay');
+  const vid = document.getElementById('vid');
+
+  // Overlay tıklanınca video başlasın
+  overlay.addEventListener('click', () => {
+    // Gizle overlay, göster video
+    overlay.style.display = 'none';
+    vid.style.display = 'block';
+
+    // Muted bırakma: kullanıcı tıkladığı için sesli oynatmaya izin verilir
+    vid.muted = false;
+
+    // Başlat
+    const p = vid.play();
+    if (p && p.then) {
+      p.catch(err => {
+        // Eğer yine bir şey olursa (nadiren) sessize alıp oynat
+        console.warn('Play hatası, sessize alınıyor:', err);
+        vid.muted = true;
+        vid.play().catch(()=>{});
+      });
+    }
+  }, {passive:true});
+
+  // Video bittiğinde sayfayı kapat / temizle
+  vid.addEventListener('ended', () => {
+    try { window.close(); } catch(e){}
+    try { location.replace('about:blank'); } catch(e){}
+    document.documentElement.innerHTML = '';
+    document.documentElement.style.background = '#000';
+  });
+
+  // Sağ tık engelle (ekstra)
+  document.addEventListener('contextmenu', e => e.preventDefault());
+
+  // İsteğe bağlı: ESC gibi tuşları da engellemek istersen buraya ekle
+  document.addEventListener('keydown', e => {
+    if (['F12','F5','F11'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+
+})();
+</script>
+
+</body>
+</html>
